@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EduMarks — College Mark Management</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0e1a;
+  --surface: #111827;
+  --surface2: #1a2235;
+  --border: #1e2d47;
+  --accent: #3b82f6;
+  --accent2: #6366f1;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --text: #e2e8f0;
+  --muted: #64748b;
+  --light: #94a3b8;
+  --card: #131c2e;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.app{min-height:100vh;display:flex;flex-direction:column}
+
+/* Login Screen */
+.login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#0a0e1a 0%,#0d1b3e 50%,#0a0e1a 100%);position:relative;overflow:hidden}
+.login-screen::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 40%,rgba(59,130,246,0.12) 0%,transparent 60%),radial-gradient(ellipse at 70% 70%,rgba(99,102,241,0.1) 0%,transparent 60%)}
+.grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(59,130,246,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(59,130,246,0.04) 1px,transparent 1px);background-size:40px 40px}
+.login-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:48px;width:440px;position:relative;z-index:1;box-shadow:0 32px 64px rgba(0,0,0,0.5)}
+.login-logo{text-align:center;margin-bottom:32px}
+.login-logo-icon{width:64px;height:64px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:16px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:28px}
+.login-logo h1{font-family:'DM Serif Display',serif;font-size:28px;color:var(--text);margin-bottom:4px}
+.login-logo p{font-size:13px;color:var(--muted)}
+.role-tabs{display:flex;gap:4px;background:var(--surface);border-radius:10px;padding:4px;margin-bottom:28px}
+.role-tab{flex:1;padding:8px;text-align:center;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;color:var(--muted);transition:all 0.2s;border:none;background:none}
+.role-tab.active{background:var(--accent);color:white}
+.form-group{margin-bottom:20px}
+.form-group label{display:block;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:8px}
+.form-input{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:12px 16px;border-radius:10px;font-size:14px;font-family:inherit;outline:none;transition:border-color 0.2s}
+.form-input:focus{border-color:var(--accent)}
+.btn{padding:12px 24px;border-radius:10px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.2s;border:none;display:inline-flex;align-items:center;gap:8px}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:white;width:100%;justify-content:center;font-size:15px}
+.btn-primary:hover{opacity:0.9;transform:translateY(-1px)}
+.btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.btn-secondary:hover{border-color:var(--accent);color:var(--accent)}
+.btn-danger{background:rgba(239,68,68,0.1);color:var(--danger);border:1px solid rgba(239,68,68,0.2)}
+.btn-success{background:rgba(16,185,129,0.1);color:var(--success);border:1px solid rgba(16,185,129,0.2)}
+.btn-sm{padding:6px 14px;font-size:13px}
+.error-msg{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:var(--danger);padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:16px}
+.success-msg{background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);color:var(--success);padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:16px}
+
+/* Dashboard Layout */
+.layout{display:flex;min-height:100vh}
+.sidebar{width:260px;background:var(--card);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.sidebar-header{padding:24px 20px;border-bottom:1px solid var(--border)}
+.sidebar-logo{display:flex;align-items:center;gap:12px}
+.sidebar-logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.sidebar-logo span{font-family:'DM Serif Display',serif;font-size:18px}
+.sidebar-user{padding:16px 20px;border-bottom:1px solid var(--border)}
+.user-avatar{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#3b82f6,#6366f1);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;flex-shrink:0}
+.user-info{display:flex;align-items:center;gap:10px}
+.user-info-text{min-width:0}
+.user-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-role{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em}
+.sidebar-nav{flex:1;padding:12px 12px;overflow-y:auto}
+.nav-section{margin-bottom:20px}
+.nav-section-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);padding:0 8px;margin-bottom:6px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;color:var(--light);transition:all 0.15s;border:none;background:none;width:100%;text-align:left}
+.nav-item:hover{background:var(--surface);color:var(--text)}
+.nav-item.active{background:linear-gradient(135deg,rgba(59,130,246,0.15),rgba(99,102,241,0.15));color:var(--accent);border:1px solid rgba(59,130,246,0.2)}
+.nav-item .icon{font-size:16px;width:20px;text-align:center}
+.sidebar-footer{padding:16px 20px;border-top:1px solid var(--border)}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{padding:16px 28px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--card)}
+.topbar-title{font-size:18px;font-weight:600}
+.topbar-actions{display:flex;gap:8px;align-items:center}
+.content{flex:1;overflow-y:auto;padding:28px}
+
+/* Cards & Tables */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px}
+.stat-label{font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px}
+.stat-value{font-size:28px;font-weight:700;font-family:'DM Serif Display',serif}
+.stat-sub{font-size:12px;color:var(--muted);margin-top:4px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px;margin-bottom:20px}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.card-title{font-size:15px;font-weight:600}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);padding:10px 14px;border-bottom:1px solid var(--border)}
+td{padding:12px 14px;border-bottom:1px solid rgba(30,45,71,0.5);font-size:13px}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,0.02)}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-blue{background:rgba(59,130,246,0.1);color:var(--accent)}
+.badge-green{background:rgba(16,185,129,0.1);color:var(--success)}
+.badge-red{background:rgba(239,68,68,0.1);color:var(--danger)}
+.badge-yellow{background:rgba(245,158,11,0.1);color:var(--warning)}
+.badge-purple{background:rgba(99,102,241,0.1);color:#818cf8}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;z-index:1000;backdrop-filter:blur(4px)}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px;width:480px;max-width:90vw;max-height:85vh;overflow-y:auto}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}
+.modal-title{font-size:16px;font-weight:600}
+.modal-close{background:none;border:none;color:var(--muted);cursor:pointer;font-size:18px;padding:4px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-select{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:12px 16px;border-radius:10px;font-size:14px;font-family:inherit;outline:none}
+.form-select:focus{border-color:var(--accent)}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:24px}
+
+/* Marks Entry Grid */
+.marks-grid{display:grid;gap:14px}
+.student-marks-row{display:grid;grid-template-columns:200px repeat(5,1fr) 80px;gap:8px;align-items:center;padding:10px;border-radius:10px;background:var(--surface)}
+.marks-input{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:7px 10px;border-radius:7px;font-size:13px;font-family:inherit;outline:none;text-align:center}
+.marks-input:focus{border-color:var(--accent)}
+.marks-col-header{display:grid;grid-template-columns:200px repeat(5,1fr) 80px;gap:8px;padding:0 10px;margin-bottom:6px}
+.marks-col-header span{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted);text-align:center}
+.marks-col-header span:first-child{text-align:left}
+
+/* Grade badge */
+.grade-O{color:#f59e0b;font-weight:700}
+.grade-A{color:#10b981;font-weight:700}
+.grade-B{color:#3b82f6;font-weight:700}
+.grade-C{color:#94a3b8;font-weight:700}
+.grade-F{color:#ef4444;font-weight:700}
+
+/* Student marks view */
+.subject-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:12px}
+.subject-card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.subject-name{font-size:15px;font-weight:600}
+.subject-code{font-size:12px;color:var(--muted)}
+.marks-breakdown{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.mark-item{text-align:center;background:var(--bg);border-radius:8px;padding:10px 6px}
+.mark-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px}
+.mark-value{font-size:18px;font-weight:700}
+.total-section{display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+
+/* Loading */
+.loading{display:flex;align-items:center;justify-content:center;padding:60px;gap:12px;color:var(--muted)}
+.spinner{width:24px;height:24px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 0.8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Empty state */
+.empty{text-align:center;padding:48px;color:var(--muted)}
+.empty-icon{font-size:40px;margin-bottom:12px}
+
+/* Filters */
+.filters{display:flex;gap:10px;align-items:center;margin-bottom:20px;flex-wrap:wrap}
+
+/* Responsive */
+@media(max-width:768px){
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .sidebar{display:none}
+  .marks-grid{overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+
+<script type="text/babel">
+const { useState, useEffect, useCallback, useContext, createContext } = React;
+
+// ===== API CONFIG =====
+const API_BASE = 'http://localhost:8080/api';
+
+// ===== AUTH CONTEXT =====
+const AuthContext = createContext(null);
+
+const api = async (endpoint, options = {}) => {
+  const token = localStorage.getItem('token');
+  const res = await fetch(`${API_BASE}${endpoint}`, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(options.headers || {})
+    }
+  });
+  const data = await res.json();
+  if (!res.ok && !data.success) throw new Error(data.message || 'Request failed');
+  return data;
+};
+
+// ===== ICONS =====
+const Icon = ({ name }) => {
+  const icons = {
+    dashboard: '📊', teachers: '👨‍🏫', students: '🎓', marks: '📝',
+    subjects: '📚', logout: '🚪', admin: '🛡️', department: '🏛️',
+    add: '➕', edit: '✏️', delete: '🗑️', save: '💾', scan: '📷',
+    report: '📋', search: '🔍', check: '✅', user: '👤', lock: '🔐',
+    calendar: '📅', building: '🏫'
+  };
+  return <span>{icons[name] || '•'}</span>;
+};
+
+// ===== DEPARTMENTS DATA =====
+const DEPARTMENTS = [
+  { id: 1, code: 'CSE', name: 'Computer Science & Engineering' },
+  { id: 2, code: 'CSE_AIML', name: 'CSE - AI & Machine Learning' },
+  { id: 3, code: 'BIOTECH', name: 'Biotechnology' },
+  { id: 4, code: 'BIM', name: 'Biomedical & Instrumentation' },
+  { id: 5, code: 'AIDS', name: 'AI & Data Science' },
+  { id: 6, code: 'CSBS', name: 'CS & Business Systems' },
+  { id: 7, code: 'IT', name: 'Information Technology' },
+  { id: 8, code: 'CIVIL', name: 'Civil Engineering' },
+  { id: 9, code: 'CHEMICAL', name: 'Chemical Engineering' },
+  { id: 10, code: 'MECH', name: 'Mechanical Engineering' }
+];
+
+const YEARS = [
+  { id: 1, label: 'First Year' }, { id: 2, label: 'Second Year' },
+  { id: 3, label: 'Third Year' }, { id: 4, label: 'Fourth Year' }
+];
+
+// ===== GRADE COLOR =====
+const gradeClass = (g) => {
+  if (!g) return '';
+  if (g === 'O') return 'grade-O';
+  if (g.startsWith('A')) return 'grade-A';
+  if (g.startsWith('B')) return 'grade-B';
+  if (g === 'C') return 'grade-C';
+  return 'grade-F';
+};
+
+// ===== LOGIN SCREEN =====
+const LoginScreen = ({ onLogin }) => {
+  const [role, setRole] = useState('ADMIN');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    setError(''); setLoading(true);
+    try {
+      const res = await api('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ username, password, role })
+      });
+      if (res.success) {
+        localStorage.setItem('token', res.data.token);
+        localStorage.setItem('user', JSON.stringify(res.data));
+        onLogin(res.data);
+      }
+    } catch (err) {
+      setError(err.message || 'Login failed');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="login-screen">
+      <div className="grid-bg" />
+      <div className="login-card">
+        <div className="login-logo">
+          <div className="login-logo-icon">🏫</div>
+          <h1>EduMarks</h1>
+          <p>College Mark Management System</p>
+        </div>
+
+        <div className="role-tabs">
+          {['ADMIN','TEACHER','STUDENT'].map(r => (
+            <button key={r} className={`role-tab${role===r?' active':''}`} onClick={() => { setRole(r); setUsername(''); setPassword(''); setError(''); }}>
+              {r === 'ADMIN' ? '🛡️ Admin' : r === 'TEACHER' ? '👨‍🏫 Teacher' : '🎓 Student'}
+            </button>
+          ))}
+        </div>
+
+        {error && <div className="error-msg">{error}</div>}
+
+        <form onSubmit={handleLogin}>
+          <div className="form-group">
+            <label>{role === 'STUDENT' ? 'Register Number' : role === 'TEACHER' ? 'Teacher ID' : 'Email'}</label>
+            <input className="form-input" value={username} onChange={e => setUsername(e.target.value)}
+              placeholder={role === 'STUDENT' ? 'e.g. 21CS001' : role === 'TEACHER' ? 'e.g. TCH001' : 'admin@college.edu'}
+              required />
+          </div>
+          <div className="form-group">
+            <label>{role === 'STUDENT' ? 'Date of Birth (YYYY-MM-DD)' : 'Password'}</label>
+            <input className="form-input" type={role === 'STUDENT' ? 'date' : 'password'}
+              value={password} onChange={e => setPassword(e.target.value)}
+              placeholder={role === 'STUDENT' ? 'Your date of birth' : '••••••••'}
+              required />
+          </div>
+          <button className="btn btn-primary" disabled={loading}>
+            {loading ? <><div className="spinner" style={{width:16,height:16}} /> Signing in...</> : `Sign in as ${role}`}
+          </button>
+        </form>
+
+        <p style={{textAlign:'center',marginTop:20,fontSize:12,color:'var(--muted)'}}>
+          {role === 'STUDENT' ? 'Students log in with Register Number + Date of Birth' : 'Contact admin if you forgot your credentials'}
+        </p>
+      </div>
+    </div>
+  );
+};
+
+// ===== MODAL =====
+const Modal = ({ title, onClose, children, actions }) => (
+  <div className="modal-overlay" onClick={e => e.target === e.currentTarget && onClose()}>
+    <div className="modal">
+      <div className="modal-header">
+        <span className="modal-title">{title}</span>
+        <button className="modal-close" onClick={onClose}>✕</button>
+      </div>
+      {children}
+      {actions && <div className="modal-actions">{actions}</div>}
+    </div>
+  </div>
+);
+
+// ===== ADD TEACHER MODAL =====
+const AddTeacherModal = ({ onClose, onSuccess }) => {
+  const [form, setForm] = useState({ teacherId:'', name:'', dateOfBirth:'', email:'', departmentId:'', password:'' });
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const set = (k, v) => setForm(f => ({...f, [k]: v}));
+
+  const handleSubmit = async () => {
+    setError(''); setLoading(true);
+    try {
+      const res = await api('/admin/teachers', {
+        method: 'POST',
+        body: JSON.stringify({...form, departmentId: parseInt(form.departmentId)})
+      });
+      if (res.success) { onSuccess(); onClose(); }
+    } catch (err) { setError(err.message); }
+    finally { setLoading(false); }
+  };
+
+  return (
+    <Modal title="➕ Add Teacher" onClose={onClose}
+      actions={<>
+        <button className="btn btn-secondary" onClick={onClose}>Cancel</button>
+        <button className="btn btn-primary" onClick={handleSubmit} disabled={loading} style={{width:'auto'}}>
+          {loading ? 'Adding...' : 'Add Teacher'}
+        </button>
+      </>}>
+      {error && <div className="error-msg">{error}</div>}
+      <div className="form-row">
+        <div className="form-group"><label>Teacher ID *</label>
+          <input className="form-input" placeholder="TCH001" value={form.teacherId} onChange={e => set('teacherId', e.target.value)} /></div>
+        <div className="form-group"><label>Full Name *</label>
+          <input className="form-input" placeholder="Dr. Ramesh Kumar" value={form.name} onChange={e => set('name', e.target.value)} /></div>
+      </div>
+      <div className="form-row">
+        <div className="form-group"><label>Date of Birth *</label>
+          <input className="form-input" type="date" value={form.dateOfBirth} onChange={e => set('dateOfBirth', e.target.value)} /></div>
+        <div className="form-group"><label>Email</label>
+          <input className="form-input" type="email" placeholder="teacher@college.edu" value={form.email} onChange={e => set('email', e.target.value)} /></div>
+      </div>
+      <div className="form-row">
+        <div className="form-group"><label>Department *</label>
+          <select className="form-select" value={form.departmentId} onChange={e => set('departmentId', e.target.value)}>
+            <option value="">Select department</option>
+            {DEPARTMENTS.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
+          </select></div>
+        <div className="form-group"><label>Password *</label>
+          <input className="form-input" type="password" placeholder="Set password" value={form.password} onChange={e => set('password', e.target.value)} /></div>
+      </div>
+    </Modal>
+  );
+};
+
+// ===== ADD STUDENT MODAL =====
+const AddStudentModal = ({ onClose, onSuccess }) => {
+  const [form, setForm] = useState({ registerNumber:'', name:'', dateOfBirth:'', departmentId:'', yearId:'' });
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const set = (k, v) => setForm(f => ({...f, [k]: v}));
+
+  const handleSubmit = async () => {
+    setError(''); setLoading(true);
+    try {
+      const res = await api('/admin/students', {
+        method: 'POST',
+        body: JSON.stringify({...form, departmentId: parseInt(form.departmentId), yearId: parseInt(form.yearId)})
+      });
+      if (res.success) { onSuccess(); onClose(); }
+    } catch (err) { setError(err.message); }
+    finally { setLoading(false); }
+  };
+
+  return (
+    <Modal title="➕ Add Student" onClose={onClose}
+      actions={<>
+        <button className="btn btn-secondary" onClick={onClose}>Cancel</button>
+        <button className="btn btn-primary" onClick={handleSubmit} disabled={loading} style={{width:'auto'}}>
+          {loading ? 'Adding...' : 'Add Student'}
+        </button>
+      </>}>
+      {error && <div className="error-msg">{error}</div>}
+      <div className="form-row">
+        <div className="form-group"><label>Register Number *</label>
+          <input className="form-input" placeholder="21CS001" value={form.registerNumber} onChange={e => set('registerNumber', e.target.value)} /></div>
+        <div className="form-group"><label>Full Name *</label>
+          <input className="form-input" placeholder="Arjun Selvaraj" value={form.name} onChange={e => set('name', e.target.value)} /></div>
+      </div>
+      <div className="form-group"><label>Date of Birth * (used as login password)</label>
+        <input className="form-input" type="date" value={form.dateOfBirth} onChange={e => set('dateOfBirth', e.target.value)} /></div>
+      <div className="form-row">
+        <div className="form-group"><label>Department *</label>
+          <select className="form-select" value={form.departmentId} onChange={e => set('departmentId', e.target.value)}>
+            <option value="">Select department</option>
+            {DEPARTMENTS.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
+          </select></div>
+        <div className="form-group"><label>Year *</label>
+          <select className="form-select" value={form.yearId} onChange={e => set('yearId', e.target.value)}>
+            <option value="">Select year</option>
+            {YEARS.map(y => <option key={y.id} value={y.id}>{y.label}</option>)}
+          </select></div>
+      </div>
+    </Modal>
+  );
+};
+
+// ===== ADD SUBJECT MODAL =====
+const AddSubjectModal = ({ onClose, onSuccess }) => {
+  const [form, setForm] = useState({ code:'', name:'', departmentId:'', yearId:'', credits:3 });
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const set = (k, v) => setForm(f => ({...f, [k]: v}));
+
+  const handleSubmit = async () => {
+    setError(''); setLoading(true);
+    try {
+      const res = await api('/admin/subjects', {
+        method: 'POST',
+        body: JSON.stringify({...form, departmentId: parseInt(form.departmentId), yearId: parseInt(form.yearId), credits: parseInt(form.credits)})
+      });
+      if (res.success) { onSuccess(); onClose(); }
+    } catch (err) { setError(err.message); }
+    finally { setLoading(false); }
+  };
+
+  return (
+    <Modal title="➕ Add Subject" onClose={onClose}
+      actions={<>
+        <button className="btn btn-secondary" onClick={onClose}>Cancel</button>
+        <button className="btn btn-primary" onClick={handleSubmit} disabled={loading} style={{width:'auto'}}>
+          {loading ? 'Adding...' : 'Add Subject'}
+        </button>
+      </>}>
+      {error && <div className="error-msg">{error}</div>}
+      <div className="form-row">
+        <div className="form-group"><label>Subject Code *</label>
+          <input className="form-input" placeholder="CS3401" value={form.code} onChange={e => set('code', e.target.value)} /></div>
+        <div className="form-group"><label>Credits</label>
+          <input className="form-input" type="number" min="1" max="6" value={form.credits} onChange={e => set('credits', e.target.value)} /></div>
+      </div>
+      <div className="form-group"><label>Subject Name *</label>
+        <input className="form-input" placeholder="Algorithms" value={form.name} onChange={e => set('name', e.target.value)} /></div>
+      <div className="form-row">
+        <div className="form-group"><label>Department *</label>
+          <select className="form-select" value={form.departmentId} onChange={e => set('departmentId', e.target.value)}>
+            <option value="">Select dept</option>
+            {DEPARTMENTS.map(d => <option key={d.id} value={d.id}>{d.code}</option>)}
+          </select></div>
+        <div className="form-group"><label>Year *</label>
+          <select className="form-select" value={form.yearId} onChange={e => set('yearId', e.target.value)}>
+            <option value="">Select year</option>
+            {YEARS.map(y => <option key={y.id} value={y.id}>{y.label}</option>)}
+          </select></div>
+      </div>
+    </Modal>
+  );
+};
+
+// ===== MARKS ENTRY PANEL =====
+const MarksEntryPanel = ({ user }) => {
+  const [subjectId, setSubjectId] = useState('');
+  const [deptId, setDeptId] = useState('');
+  const [yearId, setYearId] = useState('');
+  const [students, setStudents] = useState([]);
+  const [marksData, setMarksData] = useState({});
+  const [subjects, setSubjects] = useState([]);
+  const [saving, setSaving] = useState(false);
+  const [msg, setMsg] = useState('');
+
+  useEffect(() => {
+    if (deptId && yearId) {
+      api(`/admin/subjects?departmentId=${deptId}&yearId=${yearId}`).then(r => setSubjects(r.data || []));
+      api(`/admin/students?departmentId=${deptId}&yearId=${yearId}`).then(r => {
+        const studs = r.data || [];
+        setStudents(studs);
+        const init = {};
+        studs.forEach(s => { init[s.id] = {internal1:0,internal2:0,internal3:0,practical:0,semesterExam:0,remarks:''}; });
+        setMarksData(init);
+      });
+    }
+  }, [deptId, yearId]);
+
+  // Load existing marks if subject selected
+  useEffect(() => {
+    if (subjectId && students.length) {
+      api(`/marks/subject/${subjectId}`).then(r => {
+        const existing = {};
+        (r.data || []).forEach(m => {
+          existing[m.studentId] = {
+            internal1: parseFloat(m.internal1)||0, internal2: parseFloat(m.internal2)||0,
+            internal3: parseFloat(m.internal3)||0, practical: parseFloat(m.practical)||0,
+            semesterExam: parseFloat(m.semesterExam)||0, remarks: m.remarks||''
+          };
+        });
+        setMarksData(prev => {
+          const updated = {...prev};
+          Object.keys(existing).forEach(k => { updated[k] = existing[k]; });
+          return updated;
+        });
+      }).catch(() => {});
+    }
+  }, [subjectId]);
+
+  const updateMark = (studentId, field, value) => {
+    setMarksData(prev => ({...prev, [studentId]: {...(prev[studentId]||{}), [field]: parseFloat(value)||0}}));
+  };
+
+  const saveAll = async () => {
+    if (!subjectId) { setMsg('Please select a subject'); return; }
+    setSaving(true); setMsg('');
+    try {
+      const entries = students.map(s => ({
+        studentId: s.id,
+        ...(marksData[s.id] || {internal1:0,internal2:0,internal3:0,practical:0,semesterExam:0})
+      }));
+      await api('/marks/bulk', {
+        method: 'POST',
+        body: JSON.stringify({ subjectId: parseInt(subjectId), entries })
+      });
+      setMsg('✅ Marks saved successfully for all students');
+    } catch (err) { setMsg('❌ ' + err.message); }
+    finally { setSaving(false); }
+  };
+
+  return (
+    <div>
+      <div className="card">
+        <div className="card-header">
+          <span className="card-title">📝 Enter / Update Marks</span>
+        </div>
+        <div className="filters">
+          <select className="form-select" style={{width:200}} value={deptId} onChange={e => setDeptId(e.target.value)}>
+            <option value="">Select Department</option>
+            {DEPARTMENTS.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
+          </select>
+          <select className="form-select" style={{width:160}} value={yearId} onChange={e => setYearId(e.target.value)}>
+            <option value="">Select Year</option>
+            {YEARS.map(y => <option key={y.id} value={y.id}>{y.label}</option>)}
+          </select>
+          <select className="form-select" style={{width:220}} value={subjectId} onChange={e => setSubjectId(e.target.value)} disabled={!deptId||!yearId}>
+            <option value="">Select Subject</option>
+            {subjects.map(s => <option key={s.id} value={s.id}>{s.code} — {s.name}</option>)}
+          </select>
+          {students.length > 0 && subjectId && (
+            <button className="btn btn-primary" style={{width:'auto'}} onClick={saveAll} disabled={saving}>
+              {saving ? '⏳ Saving...' : '💾 Save All Marks'}
+            </button>
+          )}
+        </div>
+        {msg && <div className={msg.startsWith('✅') ? 'success-msg' : 'error-msg'}>{msg}</div>}
+
+        {students.length > 0 && subjectId ? (
+          <>
+            <div className="marks-col-header">
+              <span>Student</span>
+              <span>Internal 1 <br/><small style={{opacity:.5}}>/25</small></span>
+              <span>Internal 2 <br/><small style={{opacity:.5}}>/25</small></span>
+              <span>Internal 3 <br/><small style={{opacity:.5}}>/25</small></span>
+              <span>Practical <br/><small style={{opacity:.5}}>/25</small></span>
+              <span>Semester <br/><small style={{opacity:.5}}>/75</small></span>
+              <span>Total</span>
+            </div>
+            <div className="marks-grid">
+              {students.map(s => {
+                const m = marksData[s.id] || {};
+                const total = (m.internal1||0)+(m.internal2||0)+(m.internal3||0)+(m.practical||0)+(m.semesterExam||0);
+                return (
+                  <div key={s.id} className="student-marks-row">
+                    <div>
+                      <div style={{fontSize:13,fontWeight:600}}>{s.name}</div>
+                      <div style={{fontSize:11,color:'var(--muted)'}}>{s.registerNumber}</div>
+                    </div>
+                    {['internal1','internal2','internal3','practical','semesterExam'].map(field => (
+                      <input key={field} className="marks-input" type="number" min="0" max={field==='semesterExam'?75:25}
+                        step="0.5" value={m[field]||0}
+                        onChange={e => updateMark(s.id, field, e.target.value)} />
+                    ))}
+                    <div style={{textAlign:'center',fontWeight:700,fontSize:15}}>{total.toFixed(1)}</div>
+                  </div>
+                );
+              })}
+            </div>
+          </>
+        ) : (
+          <div className="empty">
+            <div className="empty-icon">📋</div>
+            <p>Select Department, Year and Subject to enter marks</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// ===== STUDENT MARKS VIEW =====
+const StudentMarksView = ({ user }) => {
+  const [marks, setMarks] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    api('/marks/my').then(r => setMarks(r.data || [])).finally(() => setLoading(false));
+  }, []);
+
+  if (loading) return <div className="loading"><div className="spinner" /> Loading your marks...</div>;
+
+  const total = marks.reduce((sum, m) => sum + parseFloat(m.total||0), 0);
+  const avg = marks.length ? (total / marks.length).toFixed(1) : 0;
+
+  return (
+    <div>
+      <div className="stats-grid" style={{gridTemplateColumns:'repeat(3,1fr)'}}>
+        <div className="stat-card">
+          <div className="stat-label">Subjects</div>
+          <div className="stat-value">{marks.length}</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-label">Average Total</div>
+          <div className="stat-value">{avg}</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-label">CGPA (approx)</div>
+          <div className="stat-value">{avg > 0 ? (avg/10).toFixed(1) : '—'}</div>
+        </div>
+      </div>
+
+      {marks.length === 0 ? (
+        <div className="empty"><div className="empty-icon">📭</div><p>No marks have been entered yet</p></div>
+      ) : marks.map(m => (
+        <div key={m.id} className="subject-card">
+          <div className="subject-card-header">
+            <div>
+              <div className="subject-name">{m.subjectName}</div>
+              <div className="subject-code">{m.subjectCode}</div>
+            </div>
+            <span className={`badge badge-blue ${gradeClass(m.grade)}`} style={{fontSize:16,padding:'4px 14px'}}>
+              {m.grade || '—'}
+            </span>
+          </div>
+          <div className="marks-breakdown">
+            {[['Int. 1', m.internal1, 25], ['Int. 2', m.internal2, 25], ['Int. 3', m.internal3, 25],
+              ['Practical', m.practical, 25], ['Semester', m.semesterExam, 75]].map(([label, val, max]) => (
+              <div key={label} className="mark-item">
+                <div className="mark-label">{label}</div>
+                <div className="mark-value">{parseFloat(val||0).toFixed(1)}</div>
+                <div style={{fontSize:10,color:'var(--muted)'}}>/ {max}</div>
+              </div>
+            ))}
+          </div>
+          <div className="total-section">
+            <span style={{color:'var(--muted)',fontSize:13}}>Total Score</span>
+            <span style={{fontSize:22,fontWeight:700}}>{parseFloat(m.total||0).toFixed(1)} <span style={{fontSize:13,color:'var(--muted)'}}>/ 175</span></span>
+          </div>
+          {m.remarks && <div style={{marginTop:10,fontSize:12,color:'var(--muted)',fontStyle:'italic'}}>💬 {m.remarks}</div>}
+        </div>
+      ))}
+    </div>
+  );
+};
+
+// ===== TEACHERS PAGE =====
+const TeachersPage = () => {
+  const [teachers, setTeachers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [showAdd, setShowAdd] = useState(false);
+  const [search, setSearch] = useState('');
+
+  const load = () => api('/admin/teachers').then(r => setTeachers(r.data || [])).finally(() => setLoading(false));
+  useEffect(() => { load(); }, []);
+
+  const filtered = teachers.filter(t =>
+    t.name.toLowerCase().includes(search.toLowerCase()) ||
+    t.teacherId.toLowerCase().includes(search.toLowerCase())
+  );
+
+  return (
+    <div>
+      {showAdd && <AddTeacherModal onClose={() => setShowAdd(false)} onSuccess={load} />}
+      <div className="card">
+        <div className="card-header">
+          <span className="card-title">👨‍🏫 Teachers ({teachers.length})</span>
+          <button className="btn btn-primary" style={{width:'auto'}} onClick={() => setShowAdd(true)}>➕ Add Teacher</button>
+        </div>
+        <div className="filters">
+          <input className="form-input" style={{width:280}} placeholder="🔍 Search by name or ID..." value={search} onChange={e => setSearch(e.target.value)} />
+        </div>
+        {loading ? <div className="loading"><div className="spinner" /></div> : (
+          <table>
+            <thead><tr>
+              <th>Teacher ID</th><th>Name</th><th>Department</th><th>Email</th><th>Status</th>
+            </tr></thead>
+            <tbody>
+              {filtered.map(t => (
+                <tr key={t.id}>
+                  <td><span className="badge badge-blue">{t.teacherId}</span></td>
+                  <td style={{fontWeight:500}}>{t.name}</td>
+                  <td>{t.department}</td>
+                  <td style={{color:'var(--muted)'}}>{t.email || '—'}</td>
+                  <td><span className={`badge ${t.isActive ? 'badge-green' : 'badge-red'}`}>{t.isActive ? 'Active' : 'Inactive'}</span></td>
+                </tr>
+              ))}
+              {filtered.length === 0 && <tr><td colSpan="5"><div className="empty">No teachers found</div></td></tr>}
+            </tbody>
+          </table>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// ===== STUDENTS PAGE =====
+const StudentsPage = ({ canEdit }) => {
+  const [students, setStudents] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [showAdd, setShowAdd] = useState(false);
+  const [search, setSearch] = useState('');
+  const [filterDept, setFilterDept] = useState('');
+  const [filterYear, setFilterYear] = useState('');
+
+  const load = () => {
+    const params = new URLSearchParams();
+    if (filterDept) params.append('departmentId', filterDept);
+    if (filterYear) params.append('yearId', filterYear);
+    api(`/admin/students?${params}`).then(r => setStudents(r.data || [])).finally(() => setLoading(false));
+  };
+  useEffect(() => { load(); }, [filterDept, filterYear]);
+
+  const filtered = students.filter(s =>
+    s.name.toLowerCase().includes(search.toLowerCase()) ||
+    s.registerNumber.toLowerCase().includes(search.toLowerCase())
+  );
+
+  return (
+    <div>
+      {showAdd && canEdit && <AddStudentModal onClose={() => setShowAdd(false)} onSuccess={load} />}
+      <div className="card">
+        <div className="card-header">
+          <span className="card-title">🎓 Students ({students.length})</span>
+          {canEdit && <button className="btn btn-primary" style={{width:'auto'}} onClick={() => setShowAdd(true)}>➕ Add Student</button>}
+        </div>
+        <div className="filters">
+          <input className="form-input" style={{width:240}} placeholder="🔍 Name or Register No..." value={search} onChange={e => setSearch(e.target.value)} />
+          <select className="form-select" style={{width:200}} value={filterDept} onChange={e => setFilterDept(e.target.value)}>
+            <option value="">All Departments</option>
+            {DEPARTMENTS.map(d => <option key={d.id} value={d.id}>{d.code}</option>)}
+          </select>
+          <select className="form-select" style={{width:150}} value={filterYear} onChange={e => setFilterYear(e.target.value)}>
+            <option value="">All Years</option>
+            {YEARS.map(y => <option key={y.id} value={y.id}>{y.label}</option>)}
+          </select>
+        </div>
+        {loading ? <div className="loading"><div className="spinner" /></div> : (
+          <table>
+            <thead><tr>
+              <th>Register No.</th><th>Name</th><th>Department</th><th>Year</th><th>DOB</th>
+            </tr></thead>
+            <tbody>
+              {filtered.map(s => (
+                <tr key={s.id}>
+                  <td><span className="badge badge-purple">{s.registerNumber}</span></td>
+                  <td style={{fontWeight:500}}>{s.name}</td>
+                  <td>{s.department}</td>
+                  <td><span className="badge badge-blue">{s.year}</span></td>
+                  <td style={{color:'var(--muted)'}}>{s.dateOfBirth}</td>
+                </tr>
+              ))}
+              {filtered.length === 0 && <tr><td colSpan="5"><div className="empty">No students found</div></td></tr>}
+            </tbody>
+          </table>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// ===== SUBJECTS PAGE =====
+const SubjectsPage = ({ canEdit }) => {
+  const [subjects, setSubjects] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [showAdd, setShowAdd] = useState(false);
+  const [filterDept, setFilterDept] = useState('');
+  const [filterYear, setFilterYear] = useState('');
+
+  const load = () => {
+    setLoading(true);
+    const params = new URLSearchParams();
+    if (filterDept) params.append('departmentId', filterDept);
+    if (filterYear) params.append('yearId', filterYear);
+    api(`/admin/subjects?${params}`).then(r => setSubjects(r.data || [])).finally(() => setLoading(false));
+  };
+  useEffect(() => { load(); }, [filterDept, filterYear]);
+
+  return (
+    <div>
+      {showAdd && canEdit && <AddSubjectModal onClose={() => setShowAdd(false)} onSuccess={load} />}
+      <div className="card">
+        <div className="card-header">
+          <span className="card-title">📚 Subjects ({subjects.length})</span>
+          {canEdit && <button className="btn btn-primary" style={{width:'auto'}} onClick={() => setShowAdd(true)}>➕ Add Subject</button>}
+        </div>
+        <div className="filters">
+          <select className="form-select" style={{width:220}} value={filterDept} onChange={e => setFilterDept(e.target.value)}>
+            <option value="">All Departments</option>
+            {DEPARTMENTS.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
+          </select>
+          <select className="form-select" style={{width:150}} value={filterYear} onChange={e => setFilterYear(e.target.value)}>
+            <option value="">All Years</option>
+            {YEARS.map(y => <option key={y.id} value={y.id}>{y.label}</option>)}
+          </select>
+        </div>
+        {loading ? <div className="loading"><div className="spinner" /></div> : (
+          <table>
+            <thead><tr><th>Code</th><th>Subject Name</th><th>Department</th><th>Year</th><th>Credits</th></tr></thead>
+            <tbody>
+              {subjects.map(s => (
+                <tr key={s.id}>
+                  <td><span className="badge badge-blue">{s.code}</span></td>
+                  <td style={{fontWeight:500}}>{s.name}</td>
+                  <td>{s.department}</td>
+                  <td>{s.year}</td>
+                  <td><span className="badge badge-green">{s.credits} cr</span></td>
+                </tr>
+              ))}
+              {subjects.length === 0 && <tr><td colSpan="5"><div className="empty">No subjects found. Add a department filter or add subjects.</div></td></tr>}
+            </tbody>
+          </table>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// ===== DASHBOARD HOME =====
+const DashboardHome = ({ user, role }) => {
+  const [counts, setCounts] = useState({ teachers: 0, students: 0, subjects: 0 });
+
+  useEffect(() => {
+    if (role !== 'STUDENT') {
+      Promise.allSettled([
+        api('/admin/teachers'),
+        api('/admin/students'),
+        api('/admin/subjects')
+      ]).then(([t, s, sub]) => {
+        setCounts({
+          teachers: t.value?.data?.length || 0,
+          students: s.value?.data?.length || 0,
+          subjects: sub.value?.data?.length || 0
+        });
+      });
+    }
+  }, [role]);
+
+  if (role === 'STUDENT') return <StudentMarksView user={user} />;
+
+  return (
+    <div>
+      <div className="stats-grid">
+        {role === 'ADMIN' && (
+          <div className="stat-card">
+            <div className="stat-label">Total Teachers</div>
+            <div className="stat-value" style={{color:'var(--accent)'}}>{counts.teachers}</div>
+            <div className="stat-sub">Active faculty members</div>
+          </div>
+        )}
+        <div className="stat-card">
+          <div className="stat-label">Total Students</div>
+          <div className="stat-value" style={{color:'var(--success)'}}>{counts.students}</div>
+          <div className="stat-sub">Enrolled students</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-label">Subjects</div>
+          <div className="stat-value" style={{color:'#818cf8'}}>{counts.subjects}</div>
+          <div className="stat-sub">Across all departments</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-label">Departments</div>
+          <div className="stat-value" style={{color:'var(--warning)'}}>{DEPARTMENTS.length}</div>
+          <div className="stat-sub">Active departments</div>
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="card-header"><span className="card-title">🏛️ Departments</span></div>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(200px,1fr))',gap:10}}>
+          {DEPARTMENTS.map(d => (
+            <div key={d.id} style={{background:'var(--surface)',border:'1px solid var(--border)',borderRadius:10,padding:'12px 16px'}}>
+              <div style={{fontSize:13,fontWeight:700,color:'var(--accent)',marginBottom:4}}>{d.code}</div>
+              <div style={{fontSize:12,color:'var(--light)'}}>{d.name}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+// ===== MAIN APP =====
+const App = () => {
+  const [user, setUser] = useState(() => {
+    const saved = localStorage.getItem('user');
+    return saved ? JSON.parse(saved) : null;
+  });
+  const [page, setPage] = useState('dashboard');
+
+  const role = user?.role;
+
+  const logout = () => {
+    localStorage.clear();
+    setUser(null);
+    setPage('dashboard');
+  };
+
+  if (!user) return <LoginScreen onLogin={setUser} />;
+
+  const navItems = {
+    ADMIN: [
+      { key: 'dashboard', label: 'Dashboard', icon: 'dashboard' },
+      { key: 'teachers', label: 'Teachers', icon: 'teachers' },
+      { key: 'students', label: 'Students', icon: 'students' },
+      { key: 'subjects', label: 'Subjects', icon: 'subjects' },
+      { key: 'marks', label: 'Enter Marks', icon: 'marks' },
+    ],
+    TEACHER: [
+      { key: 'dashboard', label: 'Dashboard', icon: 'dashboard' },
+      { key: 'students', label: 'Students', icon: 'students' },
+      { key: 'subjects', label: 'Subjects', icon: 'subjects' },
+      { key: 'marks', label: 'Enter Marks', icon: 'marks' },
+    ],
+    STUDENT: [
+      { key: 'dashboard', label: 'My Marks', icon: 'marks' },
+    ]
+  };
+
+  const pageTitles = {
+    dashboard: role === 'STUDENT' ? '📊 My Marks' : '📊 Dashboard',
+    teachers: '👨‍🏫 Manage Teachers',
+    students: '🎓 Manage Students',
+    subjects: '📚 Manage Subjects',
+    marks: '📝 Enter Marks',
+  };
+
+  const renderPage = () => {
+    switch(page) {
+      case 'teachers': return <TeachersPage />;
+      case 'students': return <StudentsPage canEdit={role === 'ADMIN'} />;
+      case 'subjects': return <SubjectsPage canEdit={role === 'ADMIN'} />;
+      case 'marks': return <MarksEntryPanel user={user} />;
+      default: return <DashboardHome user={user} role={role} />;
+    }
+  };
+
+  const initials = user.name ? user.name.split(' ').map(n => n[0]).join('').substring(0,2).toUpperCase() : '?';
+  const roleColors = { ADMIN: '#ef4444', TEACHER: '#3b82f6', STUDENT: '#10b981' };
+
+  return (
+    <div className="layout">
+      <div className="sidebar">
+        <div className="sidebar-header">
+          <div className="sidebar-logo">
+            <div className="sidebar-logo-icon">🏫</div>
+            <span>EduMarks</span>
+          </div>
+        </div>
+        <div className="sidebar-user">
+          <div className="user-info">
+            <div className="user-avatar" style={{background: roleColors[role]}}>{initials}</div>
+            <div className="user-info-text">
+              <div className="user-name">{user.name}</div>
+              <div className="user-role">{role}</div>
+            </div>
+          </div>
+        </div>
+        <div className="sidebar-nav">
+          <div className="nav-section">
+            <div className="nav-section-label">Navigation</div>
+            {(navItems[role] || []).map(item => (
+              <button key={item.key} className={`nav-item${page === item.key ? ' active' : ''}`} onClick={() => setPage(item.key)}>
+                <span className="icon"><Icon name={item.icon} /></span>
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="sidebar-footer">
+          <button className="nav-item" onClick={logout} style={{width:'100%',color:'var(--danger)'}}>
+            <span className="icon">🚪</span> Sign Out
+          </button>
+        </div>
+      </div>
+
+      <div className="main">
+        <div className="topbar">
+          <span className="topbar-title">{pageTitles[page]}</span>
+          <div className="topbar-actions">
+            <span style={{fontSize:12,color:'var(--muted)'}}>
+              {role === 'STUDENT' ? user.profile?.registerNumber : user.profile?.teacherId || user.profile?.email}
+            </span>
+          </div>
+        </div>
+        <div className="content">
+          {renderPage()}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
